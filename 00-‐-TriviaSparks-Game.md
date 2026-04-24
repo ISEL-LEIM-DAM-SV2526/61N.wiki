@@ -109,7 +109,7 @@ This page is the product reference for the course. Everything about the app — 
 - Delete account option
 
 ---
-## Design System — TriviaSparks Design System
+## Design System — TriviaSparks
 
 All files live in `ui/theme/`. The rule is: **never hardcode a colour, size, or spacing value in a composable.** Always use a token.
 
