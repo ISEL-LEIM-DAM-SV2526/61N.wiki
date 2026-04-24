@@ -1,560 +1,204 @@
-## What We Deliver This Week - **TODO: ADD DATE**
+# Week 2 — Jetpack Compose Fundamentals
 
-Four screens, static data, fully themed with TriviaSparks. No state, no navigation, no ViewModel — just real UI that matches the Figma designs and runs on device.
+**Previous:** [Week 1 — Kotlin Essentials](../Week-1) · **Next:** [Week 3 & 4 — State + Navigation](../Week-3-4)
 
-| Screen | Description |
+---
+
+## What We Deliver
+
+Five screens, static data, fully themed with the Dreamscape system. No state, no navigation, no ViewModel.
+
+| Screen | What it shows |
 |---|---|
-| `HomeScreen` | Welcome, stats, friends, latest quizzes, bottom navigation |
-| `CategoryScreen` | Category list with difficulty chips and search bar |
-| `QuizDetailScreen` | Quiz info, creator, difficulty selector |
-| `QuizScreen` | Question, answer options, countdown timer ring, score |
+| `HomeScreen` | Greeting, stat pills, friends row, quizzes list, bottom nav |
+| `CategoryScreen` | Difficulty chips, search bar, category list |
+| `QuizDetailScreen` | Quiz info, difficulty selector, Play Solo / Play with Friends |
+| `QuizScreen` | Timer ring, question, answer options, score |
+| `ResultsScreen` | Score hero, star rating, stats row, question review list |
 
-**GitHub branch:** `feature/week2-compose-screens`  
-**PR title:** `Week 2 — HomeScreen, CategoryScreen, QuizDetailScreen, QuizScreen`
+**Tag:** `v0.1-foundation-ui`
 
 ---
 
-## Concepts Covered This Week
+## Concepts and How We Apply Them
 
-Everything in this table was discussed in class. The "Applied in" column shows exactly where in the app you will use each concept today.
-
-| Concept | What it means | Applied in |
+| Concept | What it means | Where in Trivia Sparks |
 |---|---|---|
-| Declarative UI | Describe *what* the UI looks like, not *how* to change it | Every screen |
-| `@Composable` | Marks a function that describes UI | Every composable we write |
-| Recomposition | Only composables that read changed state re-run | Understand now — see it in Week 3 |
-| Modifier chain | Ordered transformations — size, spacing, appearance, interaction | Every composable |
-| `clip` before `background` | Shape must be established before the fill is applied | Avatars, icon containers, cards |
-| `Column` | Stack children vertically | `HomeScreen`, `QuizDetailScreen` root layout |
-| `Row` | Stack children horizontally | Stat pills, card interiors, chip rows |
-| `Box` | Overlap children | Countdown timer ring + number, hero icon |
-| `LazyColumn` | Scrollable vertical list — only renders visible items | `HomeScreen`, `CategoryScreen` |
-| `LazyRow` | Scrollable horizontal list | Recent Friends row |
-| `Spacer(weight(1f))` | Flexible spring — pushes content to opposite ends | Header rows, sticky bottom button |
-| `Scaffold` | Screen structure container — handles system insets | Every screen root |
-| `innerPadding` | Padding passed by `Scaffold` — always apply it | Every screen |
-| `TopAppBar` | Standard title bar | `CategoryScreen`, `QuizScreen` |
-| `NavigationBar` | Bottom tab bar | `HomeScreen` |
-| `MaterialTheme.colorScheme.*` | M3 colour roles — switch light/dark automatically | Every colour decision |
-| `MaterialTheme.dreamscape.*` | Extended tokens — difficulty and category colours | Difficulty chips, icon containers |
-| `@Preview` | Renders composables in the IDE without deploying | Every composable gets two previews |
+| Declarative UI | Describe *what* the UI looks like — Compose re-runs the function when state changes | Every screen |
+| `@Composable` | Marks a function that describes UI — can only call other composables | Every composable we write |
+| Recomposition | Only composables that *read* changed state re-run — not the whole tree | Built now, visible in Week 3 |
+| `Modifier` chain | Ordered transformations — order matters, `clip` before `background` | Every composable |
+| `Column` / `Row` / `Box` | Stack vertically / horizontally / overlap | Screen roots, card interiors, timer ring |
+| `LazyColumn` / `LazyRow` | Scrollable lists — only renders visible items | `HomeScreen`, `CategoryScreen` |
+| `Modifier.weight(1f)` | Takes all remaining space after siblings — used to centre or push elements | Top bar title, card text columns |
+| `Scaffold` | Provides `innerPadding` for system bars — always apply it | Every screen root |
+| `Surface` vs `Card` | `Card` implies tappable. `Surface` is for non-interactive shaped containers | `QuizDetailScreen` card panel |
+| `MaterialTheme.colorScheme.*` | M3 colour roles — adapts to light/dark automatically | Every colour decision |
+| `MaterialTheme.triviasparks.*` | Extended Dreamscape tokens — difficulty colours, category colours | Difficulty chips, icon containers, results screen |
+| `@Preview` | Renders in the IDE without deploying — every composable gets light + dark previews | All files |
+
+> 📖 Full reference: [Jetpack Compose layouts](https://developer.android.com/jetpack/compose/layouts) · [Modifier docs](https://developer.android.com/jetpack/compose/modifiers)
 
 ---
 
-## Theme — How Dreamscape Is Applied This Week
+## Theme — Dreamscape Applied This Week
 
-The Dreamscape theme was defined in [Page 0 — Project Setup](../00-project-setup) and implemented in `ui/theme/`. This section explains *why* each token was chosen for each element — so you understand the decisions, not just copy the code.
+The Dreamscape system lives in `ui/theme/`. The rule is: **never hardcode a colour, size, or spacing value in a composable.** Always use a token.
 
-### Screen backgrounds
-
-`HomeScreen`, `QuizDetailScreen`, and `QuizScreen` use the **background token** which is `#F5F3FF` in light mode and `#12101F` (midnight grape) in dark mode. In dark mode, cards rendered on top of this background feel like glowing game tiles — this is the game aesthetic the Dreamscape theme is designed for.
-
-`CategoryScreen` intentionally uses the same background token — the lavender tint (`#F5F3FF`) gives it a soft identity even in light mode.
-
+The two entry points in composables:
 ```kotlin
-Scaffold(
-    containerColor = MaterialTheme.colorScheme.background  // adapts automatically
-) { ... }
+MaterialTheme.colorScheme.*     // standard M3 roles — primary, surface, outline, etc.
+MaterialTheme.triviasparks.*    // extended tokens — easy, medium, hard, categoryScience, etc.
 ```
 
----
+### Key decisions in this week's screens
 
-### Cards
+**Cards** — always `surface` background + `outline` border (1dp). Same tokens on every screen so cards are always recognisable.
 
-All cards across all four screens use the same two tokens — `surface` for the background and `outline` for the border. Consistency here is intentional: the card is always recognisable as a card regardless of which screen it appears on.
+**Stat pills on HomeScreen** — different tints are intentional. Score = `secondary.copy(0.12f)` (coral, draws the eye). Rank = `surfaceVariant` (neutral). Same tint would flatten the hierarchy.
 
-```kotlin
-Card(
-    colors = CardDefaults.cardColors(
-        containerColor = MaterialTheme.colorScheme.surface   // white / #1E1B35 dark
-    ),
-    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)  // subtle — not decorative
-)
-```
+**Difficulty chips** — three colour values per chip: base colour for border/icon, `onLight` variant for text on white (WCAG AA), container for the fill. Medium (`SunnyYellow`) never gets white text — use `triviasparks.mediumOnLight` (`#B8922A`).
 
-The 1dp border matters most in light mode — without it, a white card on the `#F5F3FF` background has no visible edge. In dark mode the contrast between `#1E1B35` and `#12101F` is enough, but the border is still there for visual consistency.
+**Category icon containers** — accent colour at 15% for background, 100% for icon. Visual identity per category without the list feeling like a rainbow.
 
----
+**Results hero** — text and icons use `colorScheme.onPrimary`, not `Color.White`. If primary ever changes, `onPrimary` adapts automatically.
 
-### Stat pills — two different tints
-
-The two stat pills on the HomeScreen use different background tints deliberately:
-
-```kotlin
-// Score pill — coral wash — draws the eye first (score = primary motivation)
-pillColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.12f)
-
-// Rank pill — lavender wash — neutral secondary information
-pillColor = MaterialTheme.colorScheme.surfaceVariant
-```
-
-Using the same tint for both would flatten the hierarchy. The coral tint signals "this is your score — the most important number on screen".
-
----
-
-### Difficulty chips — three values per chip
-
-Each difficulty chip uses three colour values. The text value changes between light and dark mode because the background contrast is different.
-
-```kotlin
-// Easy — light mode
-background : MaterialTheme.dreamscape.easy.copy(alpha = 0.15f)
-border     : MaterialTheme.dreamscape.easy
-text       : MaterialTheme.dreamscape.easyOnLight  // #3AAB87 — darker for white bg contrast
-
-// Easy — dark mode (same component, different token resolves)
-text       : MaterialTheme.dreamscape.easy         // #6ECFB0 full brightness — dark bg is enough
-```
-
-> ⚠️ **Medium difficulty — never use white text.** `#FFD166` yellow on white fails WCAG AA contrast. Always use `dreamscape.mediumOnLight` (`#B8922A`) in light mode.
-
----
-
-### Category icon containers
-
-Every icon container uses the category's accent colour at two opacities — 15% for the container background, 100% for the icon. This creates visual identity per category without the list feeling like a random rainbow.
-
-```kotlin
-Box(
-    modifier = Modifier.background(
-        color = iconTint.copy(alpha = 0.15f),  // washed background
-        shape = IconBoxShape
-    )
-) {
-    Icon(tint = iconTint)  // full colour icon on top
-}
-```
-
----
-
-### Typography applied to screens
-
-| Screen element | Token | Reason |
-|---|---|---|
-| "Hello, Alex!" greeting | `headlineMedium` Bold | Largest text — sets the welcome tone |
-| "Trivia Sparks" top bar | `headlineSmall` Bold | Brand — slightly smaller than content titles |
-| Section labels ("RECENT FRIENDS") | `headlineSmall` Bold | Separates major sections |
-| "See all" links | `bodyMedium` | Low emphasis — supporting action |
-| Quiz title | `headlineMedium` Bold | Hero content on detail screen |
-| Card title | `titleMedium` SemiBold | Readable list item title |
-| Card subtitle | `bodySmall` | Secondary info — visually subordinate |
-| Difficulty chip label | `labelMedium` Bold | Compact, legible, game-feel |
-| "DIFFICULTY" section heading | `labelSmall` Bold + `letterSpacing 1.5sp` | UPPERCASE section label pattern |
-| Score pill | `titleMedium` Bold | Prominent but not hero-sized |
-| Question text | `titleLarge` SemiBold | Readable at a glance during a timed quiz |
-| Countdown number | `displaySmall` ExtraBold | Hero number — must be instant to read |
+> 📖 Full token reference: [App — Trivia Sparks design system](../App-Trivia-Sparks#design-system--dreamscape)
 
 ---
 
 ## HomeScreen
 
-> 📸 *Screenshot placeholder — light mode*
+> 📸 *Screenshot placeholder — light mode* · 📸 *Screenshot placeholder — dark mode*
 
-> 📸 *Screenshot placeholder — dark mode*
+**`LazyColumn` as the root** — the whole screen scrolls, so every section is an `item { }` block. The friends row inside is a `LazyRow` (different scroll axis — no crash).
 
-### What this screen shows
+**Custom top bar** — plain `Row` instead of `TopAppBar`. Avatar and bell are fixed size; title uses `weight(1f)` + `TextAlign.Center` to sit between them.
 
-The app's main entry point after login. Shows who is playing, their stats, a quick start button, recent friends, and the latest available quizzes.
+**`clip` before `background`** — avatar images use `Modifier.clip(AvatarShape)` before any background fill. Without it the background paints a rectangle and the clip has nothing to show.
 
-### Concepts applied here
+**Static values** — see `TODO(WeekN)` markers in the code. `userName`, `totalScore`, `rank` → Week 8/9. `quizItems` list → Week 6. Bottom nav taps → Week 4.
 
-**`LazyColumn` as the root**
-The whole screen scrolls — every section is an `item { }` block inside a `LazyColumn`. The friends row inside is a `LazyRow`. This is the correct structure: no `verticalScroll` on a `Column`, and no nested `LazyColumn`.
-
-```kotlin
-LazyColumn(contentPadding = innerPadding) {
-    item { HomeTopBar(...) }
-    item { HomeGreeting(...) }
-    item { StatPillsRow(...) }
-    item { StartQuizButton(...) }
-    item { SectionHeader("Recent Friends", ...) }
-    item { FriendsRow(...) }       // LazyRow inside — fine, different scroll direction
-    item { SectionHeader("Latest Quizzes", ...) }
-    item { QuizListCard(...) }
-    item { QuizListCard(...) }
-}
-```
-
-> 📖 [Layouts presentation](../presentations/w2-p4-layouts)
-
-**Custom top bar — `Row` not `TopAppBar`**
-The home screen has a unique structure — avatar left, brand title centred, bell right. `TopAppBar` would impose the wrong spacing so we use a plain `Row` with `weight(1f)` on the title to push it to the centre.
-
-```kotlin
-Row(verticalAlignment = Alignment.CenterVertically) {
-    Image(...)                                     // fixed 48dp
-    Text(modifier = Modifier.weight(1f),           // fills remaining space — centres the text
-         textAlign = TextAlign.Center,
-         color = MaterialTheme.colorScheme.primary)
-    IconButton(...) { Icon(...) }                  // fixed 48dp
-}
-```
-
-> 📖 [Modifiers presentation](../presentations/w2-p3-modifiers)
-
-**`clip` before `background` on friend avatars**
-
-```kotlin
-Image(
-    modifier = Modifier
-        .size(64.dp)
-        .clip(AvatarShape)   // ← establish the shape FIRST
-                             // background would paint a rectangle without this
-)
-```
-
-> 📖 [Modifiers presentation](../presentations/w2-p3-modifiers)
-
-### Files created
-
-```
-ui/screens/home/
-└── HomeScreen.kt       ← HomeTopBar, HomeGreeting, StatPillsRow,
-                           StartQuizButton, SectionHeader,
-                           FriendsRow, FriendCard, QuizListCard,
-                           HomeBottomBar
-ui/preview/
-└── SampleData.kt       ← sampleFriends, sampleQuizzes
-```
-
-### What is static this week
-
-| Element | Static value | Becomes live in |
-|---|---|---|
-| `userName` | `"Alex"` | Week 8 — Firebase Auth |
-| `totalScore`, `rank` | `"2,450"`, `"#12"` | Week 9 — Firestore |
-| `friends` list | `SampleData.sampleFriends` | Week 9 — Firestore |
-| `quizzes` list | `SampleData.sampleQuizzes` | Week 6 — Open Trivia API |
-| Bottom nav taps | Does nothing | Week 4 — `NavController` |
+**Files:** `ui/screens/home/HomeScreen.kt` · `ui/components/` (SectionHeader, InfoPill, AvatarCard, ListItemCard, AppBottomBar)
 
 ---
 
 ## CategoryScreen
 
-> 📸 *Screenshot placeholder — light mode*
+> 📸 *Screenshot placeholder — light mode* · 📸 *Screenshot placeholder — dark mode*
 
-> 📸 *Screenshot placeholder — dark mode*
+**Sticky Start Quiz button** — `Scaffold` → `Column` → `LazyColumn(weight(1f))` + `Button`. The button always stays visible because it sits outside the scroll.
 
-### What this screen shows
+**Non-list content inside `LazyColumn`** — difficulty chips and search bar live above the list but must be inside the `LazyColumn` to avoid the nested scroll crash. They use `item { }` blocks.
 
-A scrollable list of all available quiz categories. Players filter by difficulty and search by name before selecting a category.
+**`key = { it.id }` on `items()`** — without a stable key, list updates cause visual glitches. Always provide one.
 
-### Concepts applied here
+**Search bar** — `OutlinedTextField` with `value = ""` and `onValueChange = { }` this week. Looks and focuses correctly. In Week 3 adding `remember { mutableStateOf("") }` makes it live.
 
-**`LazyColumn` with `item { }` for non-list content**
-The difficulty chips and search bar live above the category list — but they must be inside the `LazyColumn` to avoid the nested scroll crash. The `item { }` composable is how non-list content joins the scroll.
+**Static values** — `selectedDifficulty` hardcoded `"Easy"` → Week 3. Search filtering → Week 3. Category taps → Week 4.
 
-```kotlin
-LazyColumn {
-    item { DifficultySelector(...) }    // not a list item — but part of the scroll
-    item { CategorySearchBar(...) }
-    items(
-        items = categories,
-        key   = { it.id }               // stable key — always provide this
-    ) { category ->
-        CategoryRow(category = category)
-    }
-}
-```
-
-> 📖 [Layouts presentation](../presentations/w2-p4-layouts)
-
-**`Row` with `weight(1f)` inside `CategoryRow`**
-
-```kotlin
-Row(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
-    CategoryIconBox(tint = iconTint)      // fixed 40dp
-    Spacer(Modifier.width(14.dp))
-    Text(
-        text     = category.name,
-        modifier = Modifier.weight(1f),   // fills all remaining space
-        maxLines = 1,                     // never breaks to two lines
-        overflow = TextOverflow.Ellipsis  // "Technology & Compu…" if too long
-    )
-    QuestionCountBadge(count = category.questionCount)  // fixed size
-}
-```
-
-**Static `OutlinedTextField`**
-The search bar is already the real component — `OutlinedTextField` with `value = ""` and `onValueChange = { }`. It looks and focuses correctly. In Week 3, adding `remember { mutableStateOf("") }` makes it live.
-
-```kotlin
-OutlinedTextField(
-    value         = "",          // ← becomes mutableStateOf("") in Week 3
-    onValueChange = { },         // ← becomes { query = it } in Week 3
-    placeholder   = { Text("Search categories...") },
-    shape         = SearchBarShape
-)
-```
-
-> 📖 [Week 3 — State Management](../Week-3)
-
-**Difficulty chips — hardcoded selection**
-`isSelected = difficulty == selectedDifficulty` where `selectedDifficulty = "Easy"` is a parameter with a hardcoded default. The chip renders the correct visual state. The tap does nothing yet.
-
-> 📖 [Week 3 — State Management](../Week-3)
-
-### Files created
-
-```
-ui/screens/category/
-└── CategoryScreen.kt   ← DifficultySelector, DifficultyChip,
-                           CategorySearchBar, CategoryList,
-                           CategoryRow, CategoryIconBox,
-                           QuestionCountBadge
-```
-
-### What is static this week
-
-| Element | Static value | Becomes live in |
-|---|---|---|
-| `categories` list | `SampleData.sampleCategories` | Week 6 — Open Trivia API |
-| Difficulty selection | `"Easy"` hardcoded | Week 3 — `mutableStateOf` |
-| Search filtering | Always shows full list | Week 3 — `derivedStateOf` |
-| Category row tap | Does nothing | Week 4 — `NavController.navigate()` |
+**Files:** `ui/screens/category/CategoryScreen.kt` · `ui/components/DifficultyChip.kt`
 
 ---
 
 ## QuizDetailScreen
 
-> 📸 *Screenshot placeholder — light mode*
+> 📸 *Screenshot placeholder — light mode* · 📸 *Screenshot placeholder — dark mode*
 
-> 📸 *Screenshot placeholder — dark mode*
+**Hero overlap** — `QuizDetailHero` is a fixed-height `Box` with the illustration. `QuizDetailCard` sits in a `Column` below it and uses `Modifier.offset(y = -20.dp)` to slide up over the hero bottom. Never use negative `padding` — Compose throws `IllegalArgumentException`.
 
-### What this screen shows
+**`Surface` not `Card`** — the white card panel is not tappable. `Card` implies interaction. `Surface` with `BottomSheetShape` (top corners 20dp only, bottom 0dp) is the correct choice.
 
-The detail page for a selected quiz — title, category, question count, XP reward, description, creator, and difficulty selector. The player picks a difficulty and taps Play Solo or Play with Friends.
+**`BottomSheetShape`** — defined in `Shape.kt`. Top corners 20dp, bottom corners 0dp — flush with screen edge.
 
-### Concepts applied here
+**Static values** — `selectedDifficulty` hardcoded → Week 3. Back button, Play Solo → Week 4. Play with Friends → Week 11.
 
-**`Box` for the hero icon**
-The hero icon is centred horizontally in its area. A `Box` with `contentAlignment = Alignment.Center` handles this without any manual offset math.
-
-```kotlin
-Box(
-    modifier         = Modifier.fillMaxWidth().padding(vertical = 24.dp),
-    contentAlignment = Alignment.Center
-) {
-    Box(
-        modifier = Modifier
-            .size(100.dp)
-            .background(colorScheme.surface, CircleShape)
-            .border(2.dp, colorScheme.outline, CircleShape),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(modifier = Modifier.size(52.dp), tint = colorScheme.primary)
-    }
-}
-```
-
-> 📖 [Layouts presentation](../presentations/w2-p4-layouts)
-
-**`Surface` for the card panel — not `Card`**
-The bottom card panel is not tappable. `Card` implies an interactive element. `Surface` is the correct composable for a non-interactive shaped container.
-
-```kotlin
-Surface(
-    shape = BottomSheetShape,   // 20dp top corners only
-    color = MaterialTheme.colorScheme.surface
-) {
-    Column(modifier = Modifier.padding(horizontal = 24.dp, vertical = 28.dp)) {
-        ...
-    }
-}
-```
-
-> 📖 [UI Components presentation](../presentations/w2-p3b-ui-components)
-
-**`Modifier.verticalScroll` on the outer `Column`**
-The detail content is taller than most phone screens, especially with the hero area above the card. The wrapping `Column` gets `Modifier.verticalScroll(rememberScrollState())`.
-
-**XP pill — `secondary` colour**
-The XP pill uses the `secondary` (coral) colour intentionally — XP is a reward signal, warm and energetic, which is exactly what coral communicates.
-
-```kotlin
-// XP pill
-Box(
-    modifier = Modifier
-        .background(colorScheme.secondary.copy(0.15f), ChipShape)
-        .border(1.dp, colorScheme.secondary.copy(0.4f), ChipShape)
-) {
-    Icon(tint = colorScheme.secondary)
-    Text("250 XP", color = colorScheme.secondary, fontWeight = FontWeight.Bold)
-}
-```
-
-### Files created
-
-```
-ui/screens/quizdetail/
-└── QuizDetailScreen.kt ← BackButton, HeroIconSection,
-                           DetailCardPanel, QuizInfoPills,
-                           QuizAboutSection, CreatorCard,
-                           QuizDetailDifficultySelector
-```
-
-### What is static this week
-
-| Element | Static value | Becomes live in |
-|---|---|---|
-| `quiz` data | `SampleData.quizDetail` | Week 4 — nav argument |
-| Back button | Does nothing | Week 4 — `navController.popBackStack()` |
-| Difficulty selection | `"Medium"` hardcoded | Week 3 — `mutableStateOf` |
-| Play Solo button | Does nothing | Week 4 — navigates to `QuizScreen` |
-| Play with Friends | Does nothing | Week 11 — Multiplayer |
+**Files:** `ui/screens/quizDetail/QuizDetailScreen.kt`
 
 ---
 
 ## QuizScreen
 
-> 📸 *Screenshot placeholder — light mode*
+> 📸 *Screenshot placeholder — light mode* · 📸 *Screenshot placeholder — dark mode*
 
-> 📸 *Screenshot placeholder — dark mode*
+**`AnimatedTimerRing`** — `Canvas`-based ring with four simultaneous animations: arc sweep (`animateFloatAsState`), colour shift coral → yellow → red (`animateColorAsState`), pulse at ≤20% time (`rememberInfiniteTransition`), number crossfade (`AnimatedContent`). All animations are wired now — they fire the moment `timeLeft` connects to real state in Week 3.
 
-### What this screen shows
+**`AnswerOptionCard`** — four animated states driven by `isSelected`, `isCorrect`, `hasAnswered`. Border, background, badge colour all transition simultaneously in 300ms. Already wired — fires when `selectedAnswer` connects in Week 3.
 
-The active quiz. One question at a time, four answer options, a countdown timer ring, and the running score. Today we build the complete structure and visual states — the interaction and real timer come in Week 3.
+**No bottom navigation** — `Scaffold` omits `bottomBar`. The player should focus on the question.
 
-### Concepts applied here
+**Static values** — `timeLeft` hardcoded → Week 3. `selectedAnswer` hardcoded → Week 3. Question data → Week 4. Score/counter → Week 5.
 
-**`Box` for the countdown timer**
-The timer is a circular progress ring with the remaining seconds centred on top. A `Box` stacks the `CircularProgressIndicator` (back) and `Text` (front).
+**Files:** `ui/screens/quiz/QuizScreen.kt` · `ui/components/AnimatedTimerRing.kt` · `ui/components/AnswerOptionCard.kt`
 
-```kotlin
-Box(
-    modifier         = Modifier.size(ComponentSize.timerCircle),  // 56dp
-    contentAlignment = Alignment.Center
-) {
-    CircularProgressIndicator(
-        progress   = { timeLeft / 30f },   // today this is hardcoded — Week 3 it ticks
-        modifier   = Modifier.fillMaxSize(),
-        color      = when {
-            timeLeft > 15 -> MaterialTheme.dreamscape.easy    // green — safe
-            timeLeft > 5  -> MaterialTheme.dreamscape.medium  // yellow — hurry
-            else          -> MaterialTheme.dreamscape.hard    // red — danger
-        },
-        trackColor = MaterialTheme.colorScheme.surfaceVariant
-    )
-    Text(
-        text       = "$timeLeft",
-        style      = MaterialTheme.typography.displaySmall,
-        fontWeight = FontWeight.ExtraBold
-    )
-}
-```
+---
 
-The colour change at different time thresholds communicates urgency without any text — green means safe, yellow means hurry, red means danger. This is semantic colour use, not decoration.
+## ResultsScreen
 
-> 📖 [Layouts presentation](../presentations/w2-p4-layouts)  
-> The timer ticking: [Week 3 — State Management](../Week-3)
+> 📸 *Screenshot placeholder — light mode* · 📸 *Screenshot placeholder — dark mode*
 
-**Answer option cards — visual states**
-Each answer option is a `Card` with one of three visual states: default (unselected), correct (mint green), or wrong (strawberry red). Today the state is hardcoded — in Week 3 it comes from the user's tap.
+**Hero overlap** — same pattern as `QuizDetailScreen`. `ResultsHero` is fixed height (`ComponentSize.resultHeroHeight`). `ResultsCard` uses `Modifier.offset(y = -Spacing.xl)` to overlap.
 
-```kotlin
-// Correct — hardcoded for visual demonstration today
-Card(
-    colors = CardDefaults.cardColors(
-        containerColor = MaterialTheme.dreamscape.easy.copy(alpha = 0.2f)
-    ),
-    border = BorderStroke(2.dp, MaterialTheme.dreamscape.easy)
-)
+**Star rating** — computed from `scorePercentage`: ≥80% = 3 stars, ≥50% = 2 stars, <50% = 1 star. Filled stars use `triviasparks.ratingStarColour`. Empty stars use `onPrimary.copy(alpha = 0.40f)`.
 
-// Unselected / wrong — neutral
-Card(
-    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
-)
-```
+**`StatBox`** — shared component in `ui/components/`. Colour always provided by caller (same philosophy as `InfoPill`). Used here for Correct/Wrong/Time and will appear again on ProfileScreen.
 
-> The `selectedAnswer` state: [Week 3 — State Management](../Week-3)
+**Question review items** — correct answers shown in `colorScheme.tertiary` (mint). Wrong: user's answer in `error` (coral), correct answer below in `tertiary`. Semantic colour use — no extra label needed.
 
-**`TopAppBar` with score pill and timer in `actions`**
-The quiz screen uses a standard `TopAppBar`. The score pill and timer circle both go in the `actions` slot — this is the correct M3 placement for dynamic content in the top bar.
+**Static values** — all data is from mock this week → Week 5 (`QuizViewModel` result). Navigation (close/try again) → Week 4.
 
-```kotlin
-TopAppBar(
-    title   = { Text("Question 3 of 10") },
-    actions = {
-        ScorePill(score = 80)
-        CountdownTimer(timeLeft = 18)
-    }
-)
-```
-
-**No `bottomBar` on `Scaffold`**
-The quiz screen intentionally removes the bottom navigation — the player should focus on the question. `Scaffold` simply omits the `bottomBar` parameter.
-
-> 📖 [Material3, Theme & Scaffold presentation](../presentations/w2-p5-material3-theme-scaffold)
-
-**`SectionHeader` composable for question counter**
-"Question 3 of 10" follows the same structure as other section labels but is centred in the `TopAppBar` title slot. The `titleMedium` token keeps it readable without competing with the question text below.
-
-### Files created
-
-```
-ui/screens/quiz/
-└── QuizScreen.kt       ← QuizTopBar, QuizQuestion, AnswerOption,
-                           CountdownTimer, ScorePill
-```
-
-### What is static this week
-
-| Element | Static value | Becomes live in |
-|---|---|---|
-| `timeLeft` | `18` hardcoded | Week 3 — `LaunchedEffect` ticking every second |
-| `selectedAnswer` | `null` — first option hardcoded green for demo | Week 3 — `mutableStateOf<String?>` |
-| Correct answer highlight | Always option A | Week 3 — compares tap to `question.correctAnswer` |
-| `question` | `SampleData.sampleQuestion` | Week 4 — passed via nav args |
-| "Question 3 of 10" | Hardcoded strings | Week 5 — `QuizViewModel.currentIndex` |
-| Auto-advance on timer expiry | Does nothing | Week 3 — `LaunchedEffect` |
+**Files:** `ui/screens/results/ResultsScreen.kt` · `ui/components/StatBox.kt`
 
 ---
 
 ## Shared Components Created This Week
 
-These composables live in `ui/components/` — they are used across more than one screen.
+All live in `ui/components/` — used across more than one screen.
 
-| Component | Used in | Description |
+| Component | Used in | What it does |
 |---|---|---|
-| `SectionHeader` | `HomeScreen` | Title left + "See all" link right |
-| `DifficultyChip` | `CategoryScreen`, `QuizDetailScreen` | Pill chip with semantic colour per difficulty |
-| `CategoryIconBox` | `CategoryScreen`, `HomeScreen` | 40dp icon container with 15% opacity background |
-| `QuizBottomBar` | `HomeScreen` | 4-tab `NavigationBar` |
-| `StatPill` | `HomeScreen` | Rounded pill with icon and label |
+| `AppBottomBar` | `HomeScreen` | 4-tab `NavigationBar` |
+| `SectionHeader` | `HomeScreen` | Title left + "See all" right |
+| `InfoPill` | `HomeScreen`, `QuizDetailScreen` | Icon + label on a coloured pill background |
+| `AvatarCard` | `HomeScreen` | Circular avatar + name + subtitle — used in `LazyRow` |
+| `ListItemCard` | `HomeScreen`, `CategoryScreen` | Icon container left + title/subtitle |
+| `DifficultyChip` | `CategoryScreen`, `QuizDetailScreen` | Square chip with semantic difficulty colour |
+| `AnimatedTimerRing` | `QuizScreen` | Canvas countdown ring with 4 simultaneous animations |
+| `AnswerOptionCard` | `QuizScreen` | Animated answer option with 4 visual states |
+| `StatBox` | `ResultsScreen` | Coloured stat box — icon circle + value + label |
 
 ---
 
-## Checklist Before Next Week
+## Checklist
 
-- [ ] All four screens run without crashing
-- [ ] Light mode and dark mode verified — use the `@Preview` panel
+- [ ] All five screens run without crashing in the emulator
+- [ ] Light and dark mode verified on every screen — use the `@Preview` panel
 - [ ] Every composable has a light and a dark `@Preview`
-- [ ] Zero hardcoded hex colours — only `colorScheme.*` or `dreamscape.*`
+- [ ] No hardcoded hex colours — only `colorScheme.*` or `triviasparks.*`
+- [ ] No hardcoded `dp` values — only tokens from `Spacing`, `ComponentSize`, `IconSize`
 - [ ] `Scaffold` is the root of every screen and `innerPadding` is applied
-- [ ] `SampleData.kt` is in `ui/preview/` — not inside a screen package
-- [ ] Shared components are in `ui/components/` — not duplicated across screen packages
-- [ ] PR open on GitHub with screenshots attached
+- [ ] Shared components are in `ui/components/` — not duplicated inside screen files
+- [ ] PR open and tagged `v0.1-foundation-ui`
 
 ---
 
 ## Common Mistakes
 
-| Mistake | What happens | Fix |
-|---|---|---|
-| Ignoring `innerPadding` | Content hides behind top/bottom bars | `Modifier.padding(innerPadding)` or `contentPadding = innerPadding` |
-| `LazyColumn` inside scrollable `Column` | App crashes | Use `item { }` inside `LazyColumn` for non-list content |
-| `clip` after `background` | Avatar / card doesn't clip to shape | `clip()` must come before `background()` |
-| No `key` in `items()` | Visual glitches on list updates | Add `key = { it.id }` to every `items()` call |
-| Hardcoded `Color.White` on cards | Card invisible in dark mode | Use `MaterialTheme.colorScheme.surface` |
-| White text on Medium chip | Unreadable — fails contrast | Use `dreamscape.mediumOnLight` (`#B8922A`) |
-| No `maxLines` on `Text` in a card | Long names break card layout | `maxLines = 1` + `overflow = TextOverflow.Ellipsis` |
-| `weight(1f)` inside `Box` | Does nothing — no warning | `weight()` only works inside `Row` or `Column` |
-| `Card` for non-tappable panel | Misleads — cards imply interaction | Use `Surface` for non-interactive containers |
+| Mistake | Fix |
+|---|---|
+| Content hidden behind system bars | Apply `innerPadding` from `Scaffold` — never ignore it |
+| `LazyColumn` crash inside scrollable `Column` | Use `item { }` inside `LazyColumn` for non-list sections |
+| `clip` after `background` | `clip()` must come before `background()` in the modifier chain |
+| Negative `Modifier.padding` | Use `Modifier.offset()` — `padding` throws on negative values |
+| `Color.White` hardcoded | Use `colorScheme.onPrimary` on primary backgrounds |
+| White text on Medium difficulty chip | Use `triviasparks.mediumOnLight` (`#B8922A`) — yellow fails WCAG AA |
+| `weight(1f)` not working | Only works inside `Row` or `Column` — not inside `Box` |
+| `Card` for a non-tappable container | Use `Surface` — `Card` implies the element is interactive |
+| No `key` in `items()` | Add `key = { it.id }` — prevents visual glitches on list updates |
 
 ---
 
-## Presentations Used in Class
+## Presentations
 
 | # | Topic | Link |
 |---|---|---|
@@ -564,7 +208,7 @@ These composables live in `ui/components/` — they are used across more than on
 | 3b | Core UI Components | [w2-p3b-ui-components](../presentations/w2-p3b-ui-components) |
 | 4 | Layouts | [w2-p4-layouts](../presentations/w2-p4-layouts) |
 | 5 | Material3, Theme & Scaffold | [w2-p5-material3-theme-scaffold](../presentations/w2-p5-material3-theme-scaffold) |
-| 6 | @Preview & Tooling | [w2-p6-preview-tooling](../presentations/w2-p6-preview-tooling) |
+| 6 | `@Preview` & Tooling | [w2-p6-preview-tooling](../presentations/w2-p6-preview-tooling) |
 
 ---
 
@@ -577,4 +221,3 @@ These composables live in `ui/components/` — they are used across more than on
 - [Scaffold documentation](https://developer.android.com/reference/kotlin/androidx/compose/material3/package-summary#Scaffold)
 - [Lazy layouts](https://developer.android.com/jetpack/compose/lists)
 - [@Preview documentation](https://developer.android.com/jetpack/compose/tooling/previews)
-- [Compose tooling](https://developer.android.com/jetpack/compose/tooling)
