@@ -1,4 +1,4 @@
-**Previous:** [Week 1 — Kotlin Essentials](../Week-1) · **Next:** [Week 3 & 4 — State + Navigation](../Week-3-4)
+**Previous:** [Week 1 — Kotlin Essentials](../Week-1-‐-Kotlin-Essentials) · **Next:** [Week 3 & 4 — State + Navigation](../Week-3-4)
 
 ---
 
