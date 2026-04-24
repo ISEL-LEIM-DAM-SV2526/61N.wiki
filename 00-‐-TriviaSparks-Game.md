@@ -110,207 +110,159 @@ This page is the product reference for the course. Everything about the app — 
 - Delete account option
 
 ---
-
-## Screens
-
-### Home Screen
-The entry point after login. Shows the user's stats, a quick start button, recent friends, and latest quizzes.
-
-> 📸 *Screenshot placeholder — light mode*
-
-> 📸 *Screenshot placeholder — dark mode*
-
-> 🎨 [View in Figma — Home Screen](#) *(link coming)*
-
----
-
-### Category Screen
-Lists all available categories fetched from the Open Trivia Database. Includes difficulty filter chips and a live search bar.
-
-> 📸 *Screenshot placeholder — light mode*
-
-> 📸 *Screenshot placeholder — dark mode*
-
-> 🎨 [View in Figma — Category Screen](#) *(link coming)*
-
----
-
-### Quiz Detail Screen
-Shows the full details of a selected quiz — description, creator, XP reward, and difficulty selector — before the player starts.
-
-> 📸 *Screenshot placeholder — light mode*
-
-> 📸 *Screenshot placeholder — dark mode*
-
-> 🎨 [View in Figma — Quiz Detail Screen](#) *(link coming)*
-
----
-
-### Quiz Screen
-The active quiz. Displays the question, four answer options, a countdown timer ring, and the running score.
-
-> 📸 *Screenshot placeholder — light mode*
-
-> 📸 *Screenshot placeholder — dark mode*
-
-> 🎨 [View in Figma — Quiz Screen](#) *(link coming)*
-
----
-
-### Results Screen
-Shown after the last question is answered. Displays the final score, a question review list, and options to retry or go back.
-
-> 📸 *Screenshot placeholder — light mode*
-
-> 📸 *Screenshot placeholder — dark mode*
-
-> 🎨 [View in Figma — Results Screen](#) *(link coming)*
-
----
-
-### History Screen
-A scrollable list of all completed quizzes stored locally. Works fully offline.
-
-> 📸 *Screenshot placeholder — light mode*
-
-> 📸 *Screenshot placeholder — dark mode*
-
-> 🎨 [View in Figma — History Screen](#) *(link coming)*
-
----
-
-### Leaderboard Screen
-Global ranking powered by Firebase Firestore. Updates in real time. Shows the user's own rank highlighted.
-
-> 📸 *Screenshot placeholder — light mode*
-
-> 📸 *Screenshot placeholder — dark mode*
-
-> 🎨 [View in Figma — Leaderboard Screen](#) *(link coming)*
-
----
-
-### Login & Register Screens
-Email/password and Google Sign-In flows. Session persists across app restarts.
-
-> 📸 *Screenshot placeholder — Login, light mode*
-
-> 📸 *Screenshot placeholder — Register, light mode*
-
-> 🎨 [View in Figma — Auth Screens](#) *(link coming)*
-
----
-
-### Multiplayer Screens
-Create or join a room by code. Both players see the same question at the same time with live score sync.
-
-> 📸 *Screenshot placeholder — Lobby screen*
-
-> 📸 *Screenshot placeholder — Live game screen*
-
-> 🎨 [View in Figma — Multiplayer Screens](#) *(link coming)*
-
----
-
-### Profile & Settings Screen
-Edit the display name, view personal stats, toggle dark mode, and manage the account.
-
-> 📸 *Screenshot placeholder — light mode*
-
-> 📸 *Screenshot placeholder — dark mode*
-
-> 🎨 [View in Figma — Profile Screen](#) *(link coming)*
-
----
-
 ## Design System — Dreamscape
 
-The app uses a custom Material Design 3 theme called **Dreamscape**. All colour, typography, and shape decisions come from this system. The Kotlin implementation lives in `ui/theme/`.
+All files live in `ui/theme/`. The rule is: **never hardcode a colour, size, or spacing value in a composable.** Always use a token.
 
-> 🎨 [View full component library in Figma](#) *(link coming)*
-
----
-
-### Colours
-
-Every colour has a light and a dark value. Components always reference the token name — never a hardcoded hex value.
-
-| Token | Light | Dark | Used for |
-|---|---|---|---|
-| `background` | `#F5F3FF` | `#12101F` | Screen background |
-| `surface` | `#FFFFFF` | `#1E1B35` | Card backgrounds |
-| `surface-variant` | `#F0EEFF` | `#252245` | Inner sections, stat pills |
-| `primary` | `#8B7FE8` | `#8B7FE8` | Buttons, active states, links |
-| `primary-container` | `#D4CFFA` | `#3D3580` | Selected chip background |
-| `on-primary` | `#FFFFFF` | `#FFFFFF` | Text on primary buttons |
-| `secondary` | `#FF8C69` | `#FF8C69` | XP badges, secondary actions |
-| `on-secondary` | `#FFFFFF` | `#FFFFFF` | Text on secondary surfaces |
-| `text-primary` | `#1E1642` | `#EDE9FF` | Headings, main text |
-| `text-secondary` | `#7B7599` | `#9E9BBF` | Subtitles, captions |
-| `border` | `#D8D4F0` | `#3D3860` | Card borders, dividers |
-| `error` | `#FF6B8A` | `#FF6B8A` | Errors, hard difficulty |
-| `tertiary` | `#6ECFB0` | `#6ECFB0` | Success, easy difficulty |
-
-**Difficulty colours** — same in both modes:
-
-| Difficulty | Colour | Token | Text on light bg |
-|---|---|---|---|
-| Easy | `#6ECFB0` | `dreamscape.easy` | `#3AAB87` |
-| Medium | `#FFD166` | `dreamscape.medium` | `#B8922A` |
-| Hard | `#FF6B8A` | `dreamscape.hard` | `#C42050` |
-
-> ⚠️ Medium (`#FFD166`) is yellow — never use white text on it. The contrast fails WCAG AA. Always use the `medium-on-light` value (`#B8922A`) for text on yellow backgrounds in light mode.
+Two access points:
+```kotlin
+MaterialTheme.colorScheme.*    // standard M3 roles
+MaterialTheme.triviasparks.*   // extended Dreamscape tokens
+```
 
 ---
 
-### Typography
+### Colours — `Color.kt`
 
-Font family: **Nunito** — rounded, friendly, game-appropriate.
+#### Primary — Soft Violet
+The core brand colour. Buttons, active states, links, the "Trivia Sparks" title.
 
-| Token | Size | Weight | Used for |
+| Token | Hex | Used for |
+|---|---|---|
+| `Violet400` | `#8B7FE8` | `colorScheme.primary` — standard interactive colour |
+| `Violet800` | `#3C3489` | Deep CTA buttons — Start Quiz, Play with Friends, Try Again |
+
+#### Secondary — Coral Peach
+XP badges, score pills, the score pill in the quiz top bar.
+
+| Token | Hex | Used for |
+|---|---|---|
+| `Coral400` | `#FF8C69` | `colorScheme.secondary` |
+
+#### Backgrounds and surfaces
+
+| Token | Hex | Role |
+|---|---|---|
+| `LavenderMist` | `#F5F3FF` | `colorScheme.background` (light) |
+| `MidnightGrape` | `#12101F` | `colorScheme.background` (dark) |
+| `SurfaceLight` | `#FFFFFF` | `colorScheme.surface` (light) — cards |
+| `SurfaceDark` | `#1E1B35` | `colorScheme.surface` (dark) — cards |
+
+#### Difficulty / Semantic
+Three colours that represent difficulty levels and double as semantic feedback colours.
+
+| Difficulty | Base token | `onLight` variant | Container |
 |---|---|---|---|
-| `display-large` | 48sp | ExtraBold | Hero score numbers |
-| `display-medium` | 36sp | ExtraBold | Results screen final score |
-| `display-small` | 28sp | ExtraBold | Countdown timer number |
-| `headline-medium` | 22sp | Bold | Screen titles, quiz titles |
-| `headline-small` | 18sp | Bold | Section titles, card headers |
-| `title-medium` | 14sp | SemiBold | Card titles, list item names |
-| `title-small` | 13sp | SemiBold | Small labels, creator name |
-| `body-medium` | 14sp | Regular | Descriptions, body text |
-| `body-small` | 12sp | Regular | Subtitles, captions |
-| `label-large` | 14sp | Bold | Button text |
-| `label-medium` | 12sp | Bold | Chip labels, badges, nav labels |
-| `label-small` | 11sp | Bold | UPPERCASE section headings (`letterSpacing 1.5sp`) |
+| Easy / Success | `MintGreen` `#6ECFB0` | `MintGreenOnLight` `#3AAB87` | `MintGreenContainer` |
+| Medium / Warning | `SunnyYellow` `#FFD166` | `SunnyYellowOnLight` `#B8922A` | `SunnyYellowContainer` |
+| Hard / Error | `Strawberry` `#FF6B8A` | `StrawberryOnLight` `#C42050` | `StrawberryContainer` |
 
----
+Accessed via `MaterialTheme.triviasparks.easy`, `.medium`, `.hard`, `.easyOnLight`, etc.
 
-### Shapes
+> ⚠️ **Never use white text on `SunnyYellow`.** It fails WCAG AA contrast. Always use `triviasparks.mediumOnLight` (`#B8922A`) for text on yellow backgrounds in light mode.
+
+#### Category colours
+Each category has a fixed accent colour used for icon containers (15% opacity background, 100% icon tint).
+
+| Category | Token | Hex |
+|---|---|---|
+| Science | `CategoryScience` | `#4A90D9` |
+| Sports | `CategorySports` | `#FF8C69` (= Coral400) |
+| History | `CategoryHistory` | `#FFD166` (= SunnyYellow) |
+| Technology | `CategoryTechnology` | `#8B7FE8` (= Violet400) |
+| Art | `CategoryArt` | `#FF6B8A` (= Strawberry) |
+| Music | `CategoryMusic` | `#6ECFB0` (= MintGreen) |
+| Film | `CategoryFilm` | `#FF9F43` |
+| Geography | `CategoryGeography` | `#48DBFB` |
+
+Accessed via `MaterialTheme.triviasparks.categoryScience`, `.categorySports`, etc.
+
+#### Other extended tokens
 
 | Token | Value | Used for |
 |---|---|---|
-| `shape-card` | 24dp | Main content cards — game tile feel |
-| `shape-button` | 16dp | All buttons, FAB |
-| `shape-chip` | 999dp (pill) | Difficulty chips, badges, stat pills |
-| `shape-icon-box` | 12dp | Category icon containers |
-| `shape-bottom-sheet` | 20dp top only | Bottom sheets, dialogs |
-| `shape-avatar` | 999dp (circle) | Profile photos, friend cards |
+| `triviasparks.scoreNumber` | Violet400 | Large score display numbers |
+| `triviasparks.xpColour` | Coral400 | XP reward text and icons |
+| `triviasparks.ratingStarColour` | SunnyYellow | Filled star icons on ResultsScreen |
 
 ---
 
-### Category icon colours
+### Shapes — `Shape.kt`
 
-Each category has a fixed accent colour used for its icon container background and icon tint.
+```kotlin
+MaterialTheme.shapes.extraSmall  // pill — chips, badges, stat pills
+MaterialTheme.shapes.medium      // 16dp — buttons, text fields
+MaterialTheme.shapes.extraLarge  // 24dp — main cards
+```
 
-| Category | Colour | Token |
+Named shape objects for `Modifier` calls:
+
+| Object | Value | Used for |
 |---|---|---|
-| Science | `#4A90D9` | `dreamscape.categoryScience` |
-| Sports | `#FF8C69` | `dreamscape.categorySports` |
-| History | `#FFD166` | `dreamscape.categoryHistory` |
-| Technology | `#8B7FE8` | `dreamscape.categoryTechnology` |
-| Art | `#FF6B8A` | `dreamscape.categoryArt` |
-| Music | `#6ECFB0` | `dreamscape.categoryMusic` |
-| Film | `#FF9F43` | `dreamscape.categoryFilm` |
-| Geography | `#48DBFB` | `dreamscape.categoryGeography` |
+| `CardShape` | 24dp | Main cards — quiz tiles, friend cards |
+| `ButtonShape` | 16dp | All buttons |
+| `ChipShape` | pill | Difficulty chips, badges, stat pills |
+| `IconBoxShape` | 12dp | Category icon containers |
+| `SearchBarShape` | pill | Search inputs |
+| `AvatarShape` | circle | Avatars |
+| `BottomSheetShape` | 20dp top / 0dp bottom | `QuizDetailScreen` + `ResultsScreen` card panels |
+
+---
+
+### Typography — `Type.kt`
+
+Font family: **Nunito** (Regular, SemiBold, Bold, ExtraBold).
+
+| Token | Size / Weight | Used for |
+|---|---|---|
+| `displayMedium` | 36sp ExtraBold | Final score on ResultsScreen |
+| `displaySmall` | 28sp ExtraBold | Countdown timer number |
+| `headlineLarge` | 28sp Bold | Quiz title on QuizDetailScreen |
+| `headlineMedium` | 22sp Bold | Screen titles, "Hello, Alex!" greeting |
+| `headlineSmall` | 18sp Bold | Section headers, TopAppBar titles |
+| `titleLarge` | 16sp SemiBold | Question text on QuizScreen |
+| `titleMedium` | 14sp SemiBold | Card titles, category names |
+| `bodyMedium` | 14sp Regular | Descriptions, subtitles |
+| `bodySmall` | 12sp Regular | Captions, card subtitles |
+| `labelLarge` | 14sp Bold | Button text |
+| `labelMedium` | 12sp Bold | Chip labels, nav labels, score badges |
+| `labelSmall` | 11sp Bold + 1.5sp spacing | UPPERCASE section headings |
+
+---
+
+### Spacing — `Spacing.kt`
+
+```kotlin
+Spacing.screenEdge   // 20dp — horizontal padding on every screen
+Spacing.cardPadding  // 16dp — internal card padding
+Spacing.cardGap      // 12dp — gap between list cards
+Spacing.sectionGap   // 24dp — gap between major sections
+```
+
+Base scale: `xs` 4dp · `sm` 8dp · `md` 12dp · `lg` 16dp · `xl` 20dp · `xxl` 24dp
+
+---
+
+### Sizes — `Spacing.kt`
+
+Key values from `ComponentSize` and `IconSize`:
+
+```kotlin
+ComponentSize.buttonHeight       // 52dp — standard buttons
+ComponentSize.buttonHeightLarge  // 56dp — large CTA buttons
+ComponentSize.avatarMedium       // 48dp — top bar avatar
+ComponentSize.avatarLarge        // 64dp — friend cards
+ComponentSize.timerCircle        // 56dp — quiz countdown ring
+ComponentSize.answerBadge        // 36dp — A/B/C/D letter circles
+ComponentSize.resultHeroHeight   // 280dp — ResultsScreen hero area
+ComponentSize.reviewBadge        // 28dp — check/X on question review items
+
+IconSize.xs   // 16dp — inline icons inside chips
+IconSize.sm   // 20dp — button icons
+IconSize.md   // 24dp — standard icons
+IconSize.lg   // 32dp — large icons, star rating
+IconSize.xl   // 40dp — category icon containers
+```
 
 ---
 
