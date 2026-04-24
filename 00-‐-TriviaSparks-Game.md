@@ -6,8 +6,7 @@ This page is the product reference for the course. Everything about the app — 
 
 ## Figma — Design File
 
-> 🎨 **[Open Figma file — Trivia Sparks Designs](#)**
-> *(link will be added when the file is published)*
+> 🎨 **[Open Figma file — Trivia Sparks Designs](https://www.figma.com/design/JLQCo8SrXd27RnUmIhQ4CS/Trivia-Sparks-Game?node-id=35-1773&t=Tqzagesq6ztbVvp0-1)**
 
 **How to navigate the Figma file:**
 
