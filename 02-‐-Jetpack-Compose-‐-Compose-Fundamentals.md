@@ -198,16 +198,7 @@ All live in `ui/components/` — used across more than one screen.
 
 ## Presentations
 
-| # | Topic | Link |
-|---|---|---|
-| 1 | Declarative UI | [w2-p1-declarative-ui](../presentations/w2-p1-declarative-ui) |
-| 2 | How Compose Works | [w2-p2-how-compose-works](../presentations/w2-p2-how-compose-works) |
-| 3 | Modifiers | [w2-p3-modifiers](../presentations/w2-p3-modifiers) |
-| 3b | Core UI Components | [w2-p3b-ui-components](../presentations/w2-p3b-ui-components) |
-| 4 | Layouts | [w2-p4-layouts](../presentations/w2-p4-layouts) |
-| 5 | Material3, Theme & Scaffold | [w2-p5-material3-theme-scaffold](../presentations/w2-p5-material3-theme-scaffold) |
-| 6 | `@Preview` & Tooling | [w2-p6-preview-tooling](../presentations/w2-p6-preview-tooling) |
-
+[Moodle Slides](https://2526moodle.isel.pt/mod/folder/view.php?id=215310)
 ---
 
 ## References
