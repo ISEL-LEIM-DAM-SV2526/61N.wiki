@@ -41,9 +41,9 @@ Five screens, static data, fully themed with the Dreamscape system. No state, no
 
 ---
 
-## Theme — Dreamscape Applied This Week
+## Theme — TriviaSparks design System Applied This Week
 
-The Dreamscape system lives in `ui/theme/`. The rule is: **never hardcode a colour, size, or spacing value in a composable.** Always use a token.
+The TriviaSparks design system lives in `ui/theme/`. The rule is: **never hardcode a colour, size, or spacing value in a composable.** Always use a token.
 
 The two entry points in composables:
 ```kotlin
