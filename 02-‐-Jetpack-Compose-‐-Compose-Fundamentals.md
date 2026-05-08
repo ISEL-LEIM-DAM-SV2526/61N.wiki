@@ -1,4 +1,4 @@
-**Previous:** [Week 1 — Kotlin Essentials](../wiki/01-‐-Kotlin-Essentials) · **Next:** [Week 3 & 4 — State + Navigation](../Week-3-4)
+**Previous:** [Week 1 — Kotlin Essentials](../wiki/01-‐-Kotlin-Essentials) · **Next:** [Week 3 & 4 — State + Navigation](../wiki/03-‐-State-Management-and-Navigation)
 
 ---
 
