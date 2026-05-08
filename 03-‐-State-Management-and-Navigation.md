@@ -1,6 +1,6 @@
-# Week 3 & 4 — State Management + Navigation
+# 03 & 04 — State Management + Navigation
 
-**Previous:** [Week 2 — Compose Fundamentals](../Week-2) · **Next:** [Week 5 — ViewModel & StateFlow](../Week-5)
+**Previous:** [02 — Jetpack Compose ‐ Compose Fundamentals](../Week-2) · **Next:** [05 — ViewModel & StateFlow](../Week-5)
 
 ---
 
