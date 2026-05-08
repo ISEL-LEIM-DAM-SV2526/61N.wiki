@@ -1,5 +1,3 @@
-# 03 & 04 — State Management + Navigation
-
 **Previous:** [02 — Jetpack Compose ‐ Compose Fundamentals](../wiki/02-‐-Jetpack-Compose-‐-Compose-Fundamentals) · **Next:** [05 — ViewModel & StateFlow](../Week-5)
 
 ---
